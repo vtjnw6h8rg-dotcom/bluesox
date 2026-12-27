@@ -1,0 +1,16 @@
+{
+ "name": "Bluesox post maker",
+ "short_name": "Bluesox posts",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0e1440",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
