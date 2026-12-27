@@ -97,9 +97,10 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,m=
 const slug=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 /* ---------- leagues: change these lists when the divisions change ---------- */
 const LEAGUE={
-'1XI':['Ardrossan','Ayr 1','Clydesdale Western 4','Dumfries 1','GHK 4','Giffnock 1','Glasgow Accies 2','Glasgow Uni 3','Troon'],
-'2XI':['Clydesdale Western 6','GHK 5','Giffnock 2','Glasgow Accies 3','Glasgow Uni 6','Hillhead 4','Loch Lomond','Stewarton Garnock 2','Western Wildcats 4'],
+'1XI':['Ardrossan','Ayr 1XI','Clydesdale Western 4XI','Dumfries 1XI','GHK 4XI','Giffnock 1XI','Glasgow Accies 2XI','Glasgow Uni 3XI','Troon'],
+'2XI':['Clydesdale Western 6XI','GHK 5XI','Giffnock 2XI','Glasgow Accies 3XI','Glasgow Uni 6XI','Hillhead 4XI','Loch Lomond','Stewarton Garnock 2XI','Western Wildcats 4XI'],
 Indoor:['Clydesdale','EKSG','Kelburne']};
+const addXI=n=>/ \d+$/.test(n||'')&&Object.values(LEAGUE).flat().includes(n+'XI')?n+'XI':n;
 const clubName=s=>String(s||'').trim().replace(/\s+\d+(s|xi)?$/i,''),logoId=(n,o)=>o[slug(n)]?slug(n):slug(clubName(n));
 /* ---------- options ---------- */
 const TYPES={result:'Result',match:'Matchday',team:'Team sheet',next:'Next matches',month:'Month ahead',social:'Social',player:'Player spotlight'},LOW=t=>['result','social','match','player'].includes(t);
@@ -115,9 +116,9 @@ const mname=m=>fd(m+'-01',{month:'long'});
 const newGame=()=>({us:'1XI',opp:'',a:'0',b:'0',sc:'',osc:'',date:'',time:'',note:'',pom:''});
 const fresh=()=>({result:{title:'Full time',games:[newGame()]},team:{title:'Team sheet',us:'1XI',opp:'',date:'',time:'',venue:'',players:'',subs:''},next:{title:'Next up',from:'',soc:false},month:{title:'Socials + club games',month:''},social:{title:'',date:'',time:'',venue:'',text:''},match:{title:'Matchday',us:'1XI',opp:'',date:'',time:'',venue:'',ha:'Home'},player:{title:'Player of the match',name:'',text:''}});
 const starter=()=>{const s={id:uid(),type:'result',style:'classic',col:'navy',tint:.85,ph:{x:0,y:0,z:1},...fresh(),sample:{result:1,team:1,social:1,match:1,player:1}};
-Object.assign(s.match,{opp:'Dumfries 1',date:'2026-12-12',time:'12:00',venue:'Glasgow Green'});Object.assign(s.player,{name:'Player Name'});
+Object.assign(s.match,{opp:'Dumfries 1XI',date:'2026-12-12',time:'12:00',venue:'Glasgow Green'});Object.assign(s.player,{name:'Player Name'});
 s.result.games[0]={us:'1XI',opp:'Ardrossan',a:'4',b:'0',sc:'Player Nine 2\nPlayer Seven\nPlayer Ten',osc:''};
-Object.assign(s.team,{opp:'Dumfries 1',date:'2026-12-12',time:'12:00',venue:'Glasgow Green',players:'1 Player One (GK)\n2 Player Two\n3 Player Three\n4 Player Four\n5 Player Five (C)\n6 Player Six\n7 Player Seven\n8 Player Eight\n9 Player Nine\n10 Player Ten\n11 Player Eleven',subs:'12 Player Twelve\n14 Player Fourteen\n15 Player Fifteen'});
+Object.assign(s.team,{opp:'Dumfries 1XI',date:'2026-12-12',time:'12:00',venue:'Glasgow Green',players:'1 Player One (GK)\n2 Player Two\n3 Player Three\n4 Player Four\n5 Player Five (C)\n6 Player Six\n7 Player Seven\n8 Player Eight\n9 Player Nine\n10 Player Ten\n11 Player Eleven',subs:'12 Player Twelve\n14 Player Fourteen\n15 Player Fifteen'});
 Object.assign(s.social,{title:'Rottensox Xmas dinner',date:'2026-12-19',time:'18:30',text:'Details on Social Spond'});return s};
 /* ---------- state and shared library ---------- */
 let S={slides:[starter()],cur:0,page:0,size:'post'},pages=1;
@@ -132,7 +133,7 @@ const sync=t=>$('sync').textContent=t;
 async function connect(){if(!window.claude?.use){sync('Saved on this device');return}
 let d=null;try{d=await claude.use('db')}catch{}if(!d){sync('Saved on this device');return}
 db=d;sync('Loading club data');const late=setTimeout(()=>sync('Club data may be out of date'),10000);let left=4;
-for(const c of Object.keys(lib))db.collection(c).onSnapshot(sn=>{const o={};for(const x of sn.docs)o[x.id]=clone(x.data());for(const k in dirty){const[a,i]=k.split('/');if(a===c){if(lib[c][i])o[i]=lib[c][i];else delete o[i]}}
+for(const c of Object.keys(lib))db.collection(c).onSnapshot(sn=>{const o={};for(const x of sn.docs){o[x.id]=clone(x.data());if(o[x.id].opp)o[x.id].opp=addXI(o[x.id].opp)}for(const k in dirty){const[a,i]=k.split('/');if(a===c){if(lib[c][i])o[i]=lib[c][i];else delete o[i]}}
 if(sn.metadata.fromCache&&!sn.docs.length)return;lib[c]=o;ls.set('bsx-lib',lib);if(!sn.metadata.fromCache&&--left===0){clearTimeout(late);sync('Club data shared')}
 loadLogos();lists();if(!$('form').contains(document.activeElement)||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){details();kit()}draw()},()=>{clearTimeout(late);sync('Saved on this device only')});
 for(const k of[...queue.keys()])flush(k)}
@@ -466,7 +467,7 @@ async function saveOne(){await document.fonts.ready;const s=cur(),b=await make(s
 async function saveAll(){await document.fonts.ready;const l=[];for(const size of['post','story']){let i=0;for(const s of S.slides){const n=render(tmp,s,size,0,.05);for(let k=0;k<n;k++){const b=await make(s,size,k);l.push([b,fname(s,size,++i,b)])}}}show(l)}
 $('close').onclick=()=>$('dlg').close();
 /* ---------- start ---------- */
-function start(h){const o=h?.slides?h:ls.get('bsx-state');if(o?.slides?.length)S=o;S.slides=S.slides.map(x=>({...fresh(),...x,cut:false}));const l=ls.get('bsx-lib');if(l)for(const k in lib)lib[k]=l[k]||{};S.cur=Math.min(S.cur||0,S.slides.length-1);loadLogos();refresh();mark();
+function start(h){const o=h?.slides?h:ls.get('bsx-state');if(o?.slides?.length)S=o;S.slides=S.slides.map(x=>({...fresh(),...x,cut:false}));const l=ls.get('bsx-lib');if(l)for(const k in lib)lib[k]=l[k]||{};for(const f of Object.values(lib.fixtures))f.opp=addXI(f.opp);for(const s of S.slides){for(const g of s.result.games)g.opp=addXI(g.opp);s.team.opp=addXI(s.team.opp);s.match.opp=addXI(s.match.opp)}S.cur=Math.min(S.cur||0,S.slides.length-1);loadLogos();refresh();mark();
 for(const s of S.slides)for(const q of['','-c'])idb('readonly',x=>x.get(s.id+q)).then(b=>b&&toImg(b).then(m=>{photos[s.id+q]=m;draw()})).catch(()=>{});
 Promise.all(Object.values(STYLES).flatMap(s=>[`${s.d[1]} 40px "${s.d[0]}"`,...(s.b==='Barlow Condensed'?[600,800]:s.b==='Outfit'?[400,600]:[500,700]).map(w=>`${w} 40px "${s.b}"`)]).map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>{draw();mark()});
 connect();window.claude?.use?.('downloads').then(d=>dl=d,()=>{})}
