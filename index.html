@@ -42,7 +42,8 @@ main{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);align-
 #guide{position:absolute;inset:0 3.15%;border:2px dashed #fff;outline:2px dashed #0e1440;pointer-events:none}
 #strip{display:flex;gap:10px;overflow-x:auto;padding:4px;width:100%;justify-content:safe center}
 #strip button{flex:none;padding:4px;line-height:0;border-width:3px}#strip canvas{height:92px;width:auto}
-#strip .add{width:74px;line-height:1.2;font-size:14px}
+#strip .add{width:74px;line-height:1.2;font-size:14px}#strip button:not(.add){width:96px;display:grid;justify-items:center;align-content:start;gap:4px}#strip span{font-size:12px;line-height:1.2;padding:0 2px 2px;overflow-wrap:anywhere}#strip b{display:block;font-size:14px}
+#where{margin:0;font-size:17px;font-weight:600;text-align:center;line-height:1.3}
 </style>
 <header><canvas id="mark" width="144" height="144" aria-hidden="true"></canvas><h1>Bluesox post maker</h1><span id="sync" role="status"></span></header>
 <main>
@@ -58,7 +59,7 @@ main{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);align-
 .sw{display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:14px}.sw i{width:20px;height:20px;border-radius:50%;border:1px solid #8886}
 input[type=range]{width:100%;height:36px;accent-color:var(--pick);margin:0}
 .link{border:0;background:none;padding:6px 0;text-decoration:underline;min-height:44px}
-.chips button{padding:4px 12px;font-size:14px}
+.chips button{padding:4px 12px;font-size:14px}.lab{margin:0 0 6px;font-size:14px;color:var(--mut)}.sub{margin:8px 0 0;font-size:18px;font-weight:600}
 summary{cursor:pointer;font-size:22px;font-weight:600;min-height:44px;line-height:44px}
 .kit{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}.kit span{flex:1;overflow-wrap:anywhere}
 @media(max-width:760px){main{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding-top:18px}#stage,#form{display:contents}#form>*{order:3;margin:0 16px}#form>:first-child{order:1}.s1,.s2{background:var(--stage);padding:16px}.s1{order:2}.s2{order:4}#cv{max-height:52vh}#strip+.row button{padding:8px 10px;font-size:14px}header h1{font-size:27px}}
@@ -67,7 +68,7 @@ dialog{border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(-
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e1440;color:#fff;border:1px solid #fff5;padding:8px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:9;width:max-content;max-width:92vw}#toast button{background:none;color:#fff;border:0;text-decoration:underline;padding:4px}
 </style>
 <div id="form">
-<section><h2>What are you posting?</h2><div class="row" id="types"></div></section>
+<section><div class="row"><h2 id="thead" style="flex:1">What are you posting?</h2><button class="link" id="clearall">Clear all</button></div><div class="row" id="types"></div></section>
 <section><h2>Background</h2><div class="bgs"><button id="bgcol">Colour only</button><button id="bgph">My photo</button></div><div class="row" id="phbtn"><button id="addphoto">Upload team photo</button><button id="rmphoto" hidden>Remove</button></div>
 <div id="phctl" hidden><p class="hint">Drag the preview to move the photo.</p><label>Zoom<input type="range" id="zoom" min="1" max="3" step=".01"></label><label>Colour over photo<input type="range" id="tint" min=".3" max="1" step=".01"></label></div></section>
 <section id="details"></section>
@@ -75,6 +76,7 @@ dialog{border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(-
 </div>
 <div id="stage">
 <div class="s1">
+<p id="where" role="status"></p>
 <div class="row"><button data-size="post">Post</button><button data-size="story">Story</button><label class="tick" style="color:inherit"><input type="checkbox" id="grid">Profile grid crop</label></div>
 <div id="view"><canvas id="cv" role="img" aria-label="Post preview"></canvas><div id="guide" hidden></div></div>
 <div id="strip"></div>
@@ -87,11 +89,12 @@ dialog{border:0;border-radius:14px;padding:18px;background:var(--bg);color:var(-
 </div>
 </main>
 <dialog id="dlg"><div class="row"><h2 style="flex:1">Your images</h2><button id="close">Close</button></div><p class="hint">On a phone, press and hold an image to add it to Photos.</p><div id="outs"></div></dialog>
+<dialog id="sure" style="width:min(420px,92vw)"><h2 id="sureh"></h2><p id="suret" style="margin:12px 0 18px"></p><div class="row" style="justify-content:flex-end"><button id="sureno">Cancel</button><button class="main" id="sureyes"></button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <datalist id="clubs"></datalist><datalist id="venues"></datalist>
 <input type="file" id="fphoto" accept="image/*" hidden><input type="file" id="flogo" accept="image/*" hidden>
 <p class="hint" id="ver" style="text-align:center;padding:0 16px 20px"></p>
-<script src="logos.js?v=20261228-212940"></script><script src="logos-white.js?v=20261228-212940"></script>
+<script src="logos.js?v=20261228-214945"></script><script src="logos-white.js?v=20261228-214945"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -115,7 +118,7 @@ const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[
 const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',o).replace(',',''):''};
 const mname=m=>fd(m+'-01',{month:'long'});
 const newGame=()=>({us:'1XI',opp:'',a:'0',b:'0',sc:'',osc:'',date:'',time:'',note:'',pom:''});
-const fresh=()=>({result:{title:'Full time',games:[newGame()]},team:{title:'Team sheet',us:'1XI',opp:'',date:'',time:'',venue:'',players:'',subs:''},next:{title:'Next up',from:'',soc:false},month:{title:'Socials + club games',month:''},social:{title:'',date:'',time:'',venue:'',text:''},match:{title:'Matchday',us:'1XI',opp:'',date:'',time:'',venue:'',ha:'Home'},player:{title:'Player of the match',name:'',text:''}});
+const fresh=()=>({result:{title:'Full time',games:[newGame()]},team:{title:'Team sheet',us:'1XI',opp:'',date:'',time:'',venue:'',players:'',subs:''},next:{title:'Next up',from:'',soc:false,show:null,hide:[],add:[]},month:{title:'Socials + club games',month:'',show:null,hide:[],add:[]},social:{title:'',date:'',time:'',venue:'',text:''},match:{title:'Matchday',us:'1XI',opp:'',date:'',time:'',venue:'',ha:'Home'},player:{title:'Player of the match',name:'',text:''}});
 const starter=()=>{const s={id:uid(),type:'result',style:'classic',col:'navy',tint:.85,ph:{x:0,y:0,z:1},...fresh(),sample:{result:1,team:1,social:1,match:1,player:1}};
 Object.assign(s.match,{opp:'Dumfries 1XI',date:'2026-12-12',time:'12:00',venue:'Glasgow Green'});Object.assign(s.player,{name:'Player Name'});
 s.result.games[0]={us:'1XI',opp:'Ardrossan',a:'4',b:'0',sc:'Player Nine 2\nPlayer Seven\nPlayer Ten',osc:''};
@@ -191,10 +194,18 @@ return{x:0,y:0,w:W,h:H}}
 const regionH=(s,H)=>H*(LOW(s.type)?(H>1500?.5:.47):s.type==='team'?(H>1500?.28:.18):H>1500?.32:.23);
 /* ---------- what goes on each slide ---------- */
 const usName=t=>('Bluesox '+(t||'')).trim();
-const fx=()=>Object.entries(lib.fixtures).map(([id,f])=>({...f,id})).sort((a,b)=>((a.date||'9')+(a.time||'')).localeCompare((b.date||'9')+(b.time||'')));
-function range(s){const all=fx().filter(f=>f.date),d=s[s.type];if(s.type==='month'){let m=d.month;if(!m){const t=today().slice(0,7),ms=all.map(f=>f.date.slice(0,7));m=ms.find(x=>x>=t)||ms.pop()||t}return{m,l:all.filter(f=>f.date.startsWith(m))}}
-const ok=all.filter(f=>d.soc||f.kind!=='social');let from=d.from;if(!from){const u=ok.find(f=>f.date>=today());if(u)from=u.date;else if(ok.length){const e=pd(ok[ok.length-1].date);e.setDate(e.getDate()-6);from=iso(e)}else from=today()}
-const e=pd(from)||new Date;e.setDate(e.getDate()+7);const to=iso(e);return{from,l:ok.filter(f=>f.date>=from&&f.date<to)}}
+const fx=()=>Object.entries(lib.fixtures).map(([id,f])=>({...f,id})).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'~').localeCompare(b.time||'~')||GRP.indexOf(grp(a))-GRP.indexOf(grp(b))||(a.id<b.id?-1:1));
+/* Matches and socials are typed in once and shared. Each slide then picks what it shows: show = teams (null is everything), hide = taken off this slide, add = put on by hand. */
+const GRP=['1XI','2XI','Indoor','Other','social'],GN={Other:'Cup and club',social:'Socials'},grp=f=>f.kind==='social'?'social':f.us==null?'1XI':TEAMS.includes(f.us)?f.us:'Other';
+const onSlide=(s,f)=>{const d=s[s.type];if(d.add?.includes(f.id))return true;if(d.hide?.includes(f.id))return false;const g=grp(f);if(s.type==='next'&&g==='social')return!!d.soc;return!d.show||d.show.includes(g)};
+function range(s){const all=fx().filter(f=>f.date),d=s[s.type];if(s.type==='month'){let m=d.month;if(!m){const t=today().slice(0,7),ms=all.map(f=>f.date.slice(0,7));m=ms.find(x=>x>=t)||ms.pop()||t}const q=all.filter(f=>f.date.startsWith(m));return{m,all:q,l:q.filter(f=>onSlide(s,f))}}
+const ok=all.filter(f=>onSlide(s,f));let from=d.from;if(!from){const u=ok.find(f=>f.date>=today());if(u)from=u.date;else if(ok.length){const e=pd(ok[ok.length-1].date);e.setDate(e.getDate()-6);from=iso(e)}else from=today()}
+const e=pd(from)||new Date;e.setDate(e.getDate()+7);const to=iso(e),inn=f=>f.date>=from&&f.date<to;return{from,all:all.filter(inn),l:ok.filter(inn)}}
+/* every slide of one kind for the same dates, as one list, so the caption counts each game once */
+function together(s){const k=q=>{const R=range(q);return R.m||R.from},me=k(s),L=S.slides.filter(q=>q.type===s.type&&k(q)===me),seen=new Set;for(const q of L)for(const f of range(q).l)seen.add(f.id);return{first:L[0]===s,l:fx().filter(f=>seen.has(f.id))}}
+const showName=(s,none)=>{const d=s[s.type],g=[...(d.show||[]),...(s.type==='next'&&d.soc&&d.show?['social']:[])];return g.length?g.map(q=>GN[q]||q).join(' + '):none};
+const autoTitle=s=>{const d=s[s.type],g=d.show;if(s.type==='next')return g?.length===1?(GN[g[0]]||g[0])+' next up':'Next up';return!g||g.every(q=>q==='Other'||q==='social')?(g?.length===1&&g[0]==='social'?'Socials':'Socials + club games'):g.map(q=>GN[q]||q).join(' + ')};
+const slideName=s=>s.type==='month'?showName(s,'All games')+', '+mname(range(s).m):s.type==='next'?'Next: '+showName(s,'all matches'):s.type==='result'&&s.result.games.length===1?'Result: '+(s.result.games[0].us||'Bluesox'):s.type==='team'||s.type==='match'?TYPES[s.type]+': '+(s[s.type].us||'Bluesox'):TYPES[s.type];
 const people=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(\d+)?[.\s]*(.*?)\s*(?:\(([^)]*)\))?$/.exec(l);return{n:m[1]||'',name:m[2],tag:m[3]||''}});
 function render(cv,s,size,page,scale=1){const H=size==='story'?1920:1350;let p=COLS[s.col];const base=p;cv.width=W*scale;cv.height=H*scale;const c=cv.getContext('2d');c.scale(scale,scale);const st=STYLES[s.style],m=shot(s),d=s[s.type],up=!SOFT.includes(s.style),box=photoBox(s,H),inset=INSET.includes(s.style),B=[st.b,st.b==='Barlow Condensed'?600:st.b==='Outfit'?400:500],BB=[st.b,st.b==='Barlow Condensed'?800:st.b==='Outfit'?600:700],Z=st.d,story=size==='story',low=LOW(s.type);
 if(MODERN.includes(s.style))return modern(c,s,H,page,scale);
@@ -247,7 +258,7 @@ T(c,nm,a,cy,nf,sz,{max:w-240,col:p.ink});if(q.tag){F(c,BB,26*u);const tw=c.measu
 if(su.length){gap(18);for(const l of wrap(c,'Subs: '+su.map(q=>(q.n?q.n+' ':'')+q.name+(q.tag?' ('+q.tag+')':'')).join(', '),B,32,w/umax))line(l,B,32,46)}}
 if(s.type==='next'||s.type==='month'){const R=range(s),cen=st.c&&s.type==='next',min=cen?212:134,hh=(st.c?150:0)+(s.style==='split'?92:st.c?120:136)*Math.max(1,wrap(c,d.title,Z,s.style==='split'?92:st.c?104:128,w/umax,up).length)+(s.type==='month'?74:0)+20,per=Math.max(2,Math.floor((avail0-hh*.85)/min));n=Math.max(1,Math.ceil(R.l.length/per));page=Math.min(page,n-1);const per2=Math.ceil(R.l.length/n)||1,L=R.l.slice(page*per2,page*per2+per2);
 if(st.c)topCrest();head(d.title);if(s.type==='month')line(mname(R.m),B,48,74,{up});gap(24);
-if(!L.length){line(s.type==='month'?'Nothing added for '+mname(R.m)+' yet':'No matches added yet',B,38,70)}
+if(!L.length){line(s.type==='month'?'Nothing on this slide for '+mname(R.m)+' yet':'No matches on this slide yet',B,38,70)}
 for(const f of L){const soc=f.kind==='social',meta=[fd(f.date),f.time].filter(Boolean).join(', '),ttl=soc?f.title||'Social':(s.type==='month'?'Bluesox':usName(f.us))+' v '+(f.opp||'Opponent');
 if(cen)bl.push({h:250,d:(y,u)=>{const r=58*u;if(soc)dateDisc(c,f,W/2,y+r,r,p,Z);else{crest(c,W/2-r-8,y+r,r);badge(c,f.opp,W/2+r+8,y+r,r)}T(c,soc?ttl:[usName(f.us),f.opp||'Opponent'].join(' v '),W/2,y+148*u,BB,38*u,{al:'center',max:w,col:p.ink});T(c,[meta,f.venue].filter(Boolean).join('  ·  '),W/2,y+194*u,B,30*u,{al:'center',max:w,col:p.ink})}});
 else bl.push({h:176,d:(y,u)=>{const h=176*u,mid=y+(h-14)/2,r=56*u;let a=x,co=p.ink;if(s.style==='board'){c.fillStyle=soc?p.acc:rgba(p.ink,.12);c.fillRect(x,y,w,h-14);if(soc)co=p.on;a+=20}else if(s.style!=='classic'){c.fillStyle=rgba(p.ink,.35);c.fillRect(x,y+h-6,w,3)}
@@ -338,8 +349,9 @@ function paint(){const s=cur();pages=render($('cv'),s,S.size,S.page);if(S.page>=
 $('cv').classList.toggle('pan',!!(shot(s)||cutOf(s)));$('guide').hidden=!($('grid').checked&&S.size==='post');
 document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===S.size));
 const want=[];S.slides.forEach((x,i)=>{const n=i===S.cur?pages:render(tmp,x,S.size,0,.05);for(let k=0;k<n;k++)want.push([i,k])});
-const st=$('strip');if(st.children.length!==want.length+1)st.innerHTML=want.map(()=>'<button><canvas></canvas></button>').join('')+'<button class="add">Add slide</button>';
-want.forEach(([i,k],j)=>{const b=st.children[j];b.dataset.i=i;b.dataset.k=k;b.setAttribute('aria-label','Slide '+(j+1));b.setAttribute('aria-pressed',i===S.cur&&k===S.page);render(b.firstChild,S.slides[i],S.size,k,.17)});
+const st=$('strip');if(st.children.length!==want.length+1)st.innerHTML=want.map(()=>'<button><canvas></canvas><span></span></button>').join('')+'<button class="add">Add slide</button>';
+want.forEach(([i,k],j)=>{const b=st.children[j];b.dataset.i=i;b.dataset.k=k;const of=want.filter(q=>q[0]===i).length,nm=slideName(S.slides[i]),pt=of>1?` (${k+1} of ${of})`:'';b.setAttribute('aria-label',`Slide ${j+1}: ${nm}${pt}`);const sp=b.lastChild,ht=`<b>${j+1}</b>${esc(nm+pt)}`;if(sp.dataset.t!==ht){sp.dataset.t=ht;sp.innerHTML=ht}if(i===S.cur&&k===S.page)$('where').textContent=want.length>1?`Slide ${j+1} of ${want.length}: ${nm}${pt}`:nm;b.setAttribute('aria-pressed',i===S.cur&&k===S.page);render(b.firstChild,S.slides[i],S.size,k,.17)});
+{const n=want.map((q,j)=>q[0]===S.cur?j+1:0).filter(Boolean),t=(n.length>1?'slides ':'slide ')+joinN(n.map(String));$('thead').textContent=want.length>1?`What's on ${t}?`:'What are you posting?';if($('dhead'))$('dhead').textContent=want.length>1?'Details for '+t:'Details'}
 document.querySelectorAll('#styles button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.style===s.style)});clearTimeout(thumbs);thumbs=setTimeout(()=>document.querySelectorAll('#styles button').forEach(b=>render(b.firstElementChild,{...cur(),style:b.dataset.style},S.size,0,.18)),120);
 document.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===s.col));document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===s.type));
 const has=!!photos[key(s)],on=!s.nop&&(has||!!s.want),ct=!!s.cut;$('bgph').setAttribute('aria-pressed',on&&!ct);$('bgcol').setAttribute('aria-pressed',!on);$('phctl').firstElementChild.hidden=ct;$('phbtn').hidden=!on;$('phctl').hidden=!on||!has;$('rmphoto').hidden=!has;$('addphoto').textContent=has?(ct?'Change cut-out':'Change photo'):ct?'Upload cut-out':'Upload team photo';$('zoom').value=ct?cpOf(s).z:s.ph.z;$('tint').value=s.tint;$('tint').parentElement.hidden=INSET.includes(s.style);
@@ -390,10 +402,10 @@ function caption(){const out=[],res=[];for(const s of S.slides)if(s.type==='resu
 for(const s of S.slides){const d=s[s.type];
 if(s.type==='team')out.push(`Here's your ${d.us==='Indoor'?'indoor':squadN(d.us)} squad${d.opp?' to take on '+d.opp:''}${onDay(d.date,d.time)}!`+(d.venue||d.time?`\n\n${[d.venue,d.time].filter(Boolean).join(', ')}`:'')+'\n\n'+say('luck'));
 if(s.type==='match')out.push([`${d.date===today()||!d.date?"It's matchday":d.title||'Matchday'}! 🏑`,playLine({...d,time:''})+'!'+(d.time?` Push back is at ${d.time}.`:''),say('support')].join('\n\n'));
-if(s.type==='next'){const l=range(s).l,mt=l.filter(f=>f.kind!=='social'),so=l.filter(f=>f.kind==='social'),x=xmas(l[0]?.date);
+if(s.type==='next'&&together(s).first){const l=together(s).l,mt=l.filter(f=>f.kind!=='social'),so=l.filter(f=>f.kind==='social'),x=xmas(l[0]?.date);
 if(mt.length===1)out.push(`Just the one game coming up this week! 🏑${x}\n\n${playLine(mt[0])}!`);else if(mt.length)out.push(`${mt.length>2?"It's a busy week for Bluesox":'Two games coming up this week'}! 🏑${x}\n\n${mt.map((f,i)=>playLine(f,i)+'!').join('\n\n')}`);
 for(const f of so)out.push(`We've also got ${f.title||'a social'}${onDay(f.date,f.time)}! 🥳`);if(mt.length)out.push(say('support'))}
-if(s.type==='month'){const R=range(s),mt=R.l.filter(f=>f.kind!=='social'),so=R.l.filter(f=>f.kind==='social'),sl=so.map(f=>`${f.title||'our social'} on the ${ordi(pd(f.date).getDate())}`),n=mt.length;
+if(s.type==='month'&&together(s).first){const R={m:range(s).m,l:together(s).l},mt=R.l.filter(f=>f.kind!=='social'),so=R.l.filter(f=>f.kind==='social'),sl=so.map(f=>`${f.title||'our social'} on the ${ordi(pd(f.date).getDate())}`),n=mt.length;
 out.push(`A look at Bluesox ${mname(R.m)}!!`+(R.l.length?'\n\n'+(n?`${NUM[n]||n} game${n>1?'s':''} to look forward to`+(sl.length?`, and of course ${joinN(sl)}!`:'!'):`We've got ${joinN(sl)}!`)+(so.length?' 🥳':' 🏑')+xmas(R.m+'-01'):'')+(n?'\n\n'+say('support'):''))}
 if(s.type==='player'){const h=d.title||'Player of the match',N=d.name||'Player',G=/goal/i.test(h),P=/player of the match|\bpom\b/i.test(h);out.push([G?`Goal for Bluesox!! ${N} gets on the scoresheet!`:/birthday/i.test(h)?`Happy birthday ${N}!! 🎂`:/welcome/i.test(h)?`A big Bluesox welcome to ${N}!! 💙`:/thank/i.test(h)?`A massive thank you to ${N}! 💙`:P?`Shoutout to our player of the match, ${N}!`:`${h}: ${N}!`,stop(d.text),G?say('goal'):P?say('pom'):/birthday/i.test(h)?'Hope you have a lovely day, from all of us 🥰':/welcome/i.test(h)?"So happy to have you with us 🥰":/thank/i.test(h)?"We couldn't do it without you 🥰":''].filter(Boolean).join('\n\n'))}
 if(s.type==='social')out.push([`${d.title||'Bluesox social'}!!`+(/x-?mas|christmas/i.test(d.title)?' 🎄🎅':' 🥳'),longD(d),stop(d.text),say('social')].filter(Boolean).join('\n\n'))}
@@ -409,17 +421,24 @@ const oppBox=(p,v)=>{const id='o-'+p.replace(/\W/g,'-'),us=p==='opp'?D().us:getP
 const fxOpp=f=>{const id='xo-'+f.id,[a,b]=oppSel(id,`data-ofx="${esc(f.id)}"`,f.us,f.opp,`<input id="${esc(id)}-t" data-fx="${esc(f.id)}" data-k="opp" value="${esc(f.opp)}" autocomplete="off">`);return`<div class="opp">${a}<button class="logo" data-logofx="${esc(f.id)}"${builtIn[logoId(f.opp,builtIn)]?' disabled style="opacity:1" aria-label="Club logo"':' aria-label="Upload opponent logo"'}>${logoIn(f.opp)}</button>${b}</div>`};
 const logoIn=v=>{const l=lib.clubs[logoId(v,lib.clubs)]?.logo||builtIn[slug(clubName(v))];return l&&/^data:image\//.test(l)?`<img alt="" src="${esc(l)}">`:'Add logo'};
 const pick=()=>{const l=fx().filter(f=>f.kind!=='social');return l.length?`<label>Fill in from a saved match<select id="pick"><option value="">Choose a match</option>${l.map(f=>`<option value="${esc(f.id)}">${esc([fd(f.date),usName(f.us)+' v '+(f.opp||'')].join(', '))}</option>`).join('')}</select></label>`:''};
-function details(){const s=cur(),d=D();let h=`<div class="row"><h2 style="flex:1">Details</h2><button class="link" id="clear">Clear</button></div>`+(s.sample?.[s.type]?'<p class="hint">Example details. Type over them or press Clear.</p>':'');
+let offOpen=false,stale=null;
+function details(){if($('off'))offOpen=$('off').open;const s=cur(),d=D();let h=`<div class="row"><h2 id="dhead" style="flex:1">Details</h2><button class="link" id="clear">Clear this slide</button></div>`+(s.sample?.[s.type]?'<p class="hint">Example details. Type over them or press Clear this slide.</p>':'');
 if(s.type==='result')h+=pick()+inp('Heading','title',d.title)+d.games.map((g,i)=>`<div class="game">${d.games.length>1?`<div class="row"><b style="flex:1">Result ${i+1}</b><button class="link" data-rmg="${i}">Remove</button></div>`:''}<div class="two">${teamSel(`games.${i}.us`,g.us)}</div>${oppBox(`games.${i}.opp`,g.opp)}<div class="score">${inp('Bluesox',`games.${i}.a`,g.a,'inputmode="numeric" maxlength="3"')}${inp('Opponent',`games.${i}.b`,g.b,'inputmode="numeric" maxlength="3"')}</div>${area('Our scorers, one per line',`games.${i}.sc`,g.sc,3)}${area('Their scorers (optional)',`games.${i}.osc`,g.osc,1)}<p class="hint">These next three only shape the caption.</p>${inp('Match date',`games.${i}.date`,g.date||'','type="date"')}${area('What happened? (optional)',`games.${i}.note`,g.note||'',2,'We came back from 2-1 down at half time')}${inp('Player of the match (optional)',`games.${i}.pom`,g.pom||'')}</div>`).join('')+(d.games.length<3?'<button id="addg">Add another result to this slide</button>':'');
 if(s.type==='team'){const sq=Object.entries(lib.players).sort((a,b)=>a[1].name.localeCompare(b[1].name));h+=pick()+inp('Heading','title',d.title)+`<div class="two">${teamSel('us',d.us)}${inp('Date','date',d.date,'type="date"')}</div>${oppBox('opp',d.opp)}<div class="two">${inp('Time','time',d.time,'type="time"')}${inp('Venue','venue',d.venue,'list="venues"')}</div>`+(sq.length?`<div class="row chips" aria-label="Saved squad">${sq.map(([i,q])=>`<button data-pl="${esc(i)}">${esc(q.name)}</button>`).join('')}</div><p class="hint">Tap a name to add it. The first 11 start, the rest are subs.</p><button class="link" id="clearsq">Clear saved names</button>`:'')+area('Starting team, one per line','players',d.players,11,'1 Name (GK)')+area('Subs, one per line','subs',d.subs,4)+'<p class="hint">Shirt numbers are optional. Put GK or C in brackets after a name.</p><button id="savesq">Save these names to the squad</button>'}
 if(s.type==='match')h+=pick()+inp('Heading','title',d.title)+`<div class="two">${teamSel('us',d.us)}<label>Home or away<select id="f-ha" data-p="ha">${['Home','Away','Neutral'].map(x=>`<option${x===d.ha?' selected':''}>${x}</option>`).join('')}</select></label></div>${oppBox('opp',d.opp)}<div class="two">${inp('Date','date',d.date,'type="date"')}${inp('Time','time',d.time,'type="time"')}</div>${inp('Venue','venue',d.venue,'list="venues"')}`;
 if(s.type==='player')h+=inp('Heading','title',d.title,'list="heads"')+'<datalist id="heads"><option>Player of the match<option>Goal!<option>Welcome<option>Happy birthday<option>Thank you</datalist>'+inp('Player','name',d.name,'list="squad" autocomplete="off"')+`<datalist id="squad">${Object.values(lib.players).map(q=>`<option>${esc(q.name)}</option>`).join('')}</datalist>`+area('Extra line (optional)','text',d.text,2);
 if(s.type==='social')h+=inp('Event','title',d.title)+`<div class="two">${inp('Date','date',d.date,'type="date"')}${inp('Time','time',d.time,'type="time"')}</div>`+inp('Venue','venue',d.venue,'list="venues"')+area('Extra info','text',d.text,2)+'<button id="tocal">Add to month ahead</button>';
-if(s.type==='next'||s.type==='month'){const R=range(s);h+=inp('Heading','title',d.title)+(s.type==='month'?inp('Month','month',R.m,'type="month"'):inp('Seven days from','from',R.from,'type="date"')+`<label class="tick"><input type="checkbox" id="soc" ${d.soc?'checked':''}>Include socials</label>`)+'<p class="hint">Matches and socials are saved once and used by both Next matches and Month ahead. Long lists run onto extra slides.</p>'+R.l.map(f=>{const k=(n,l,o='')=>`<label>${l}<input id="x-${esc(f.id)}-${n}" data-fx="${esc(f.id)}" data-k="${n}" value="${esc(f[n])}" ${o}></label>`,soc=f.kind==='social';return`<div class="game"><div class="row"><b style="flex:1">${soc?'Social':'Match'}</b><button class="link" data-rmf="${esc(f.id)}">Remove</button></div>${soc?k('title','Event'):`${teamPick(`x-${esc(f.id)}-us`,`data-fx="${esc(f.id)}" data-k="us"`,f.us)}${fxOpp(f)}`}<div class="two">${k('date','Date','type="date"')}${k('time','Time','type="time"')}</div>${k('venue','Venue','list="venues"')}</div>`}).join('')+'<div class="row"><button data-add="match">Add match</button><button data-add="social">Add social</button></div>'}
+if(s.type==='next'||s.type==='month'){const R=range(s),nx=s.type==='next',ids=new Set(R.l.map(f=>f.id)),off=R.all.filter(f=>!ids.has(f.id)),cnt=g=>R.all.filter(f=>grp(f)===g).length,bk=new Set(R.l.map(f=>GRP.indexOf(grp(f))>2?'x':grp(f))),chip=(g,l,on)=>`<button data-show="${g}" aria-pressed="${on}">${l}</button>`;
+h+=`<div><p class="lab" id="showl">Show on this slide</p><div class="row chips" role="group" aria-labelledby="showl">${chip('*',nx?'All matches':'Everything',!d.show)}${GRP.map(g=>chip(g,(GN[g]||g)+(cnt(g)?` (${cnt(g)})`:''),nx&&g==='social'?!!d.soc:!!d.show?.includes(g))).join('')}</div></div>`+(!d.show&&bk.size>1?'<button id="split">Split into a slide for each team</button>':'')+inp('Heading','title',d.title)+(nx?inp('Seven days from','from',R.from,'type="date"'):inp('Month','month',R.m,'type="month"'))
++`<h3 class="sub">On this slide${R.l.length?` (${R.l.length})`:''}</h3><p class="hint">${R.l.length?'In date order. Remove only takes a game off this slide. Editing one updates it on every slide.':'Nothing here yet.'}</p>`
++R.l.map(f=>{const k=(n,l,o='')=>`<label>${l}<input id="x-${esc(f.id)}-${n}" data-fx="${esc(f.id)}" data-k="${n}" value="${esc(f[n])}" ${o}></label>`,soc=f.kind==='social';return`<div class="game"><div class="row"><b style="flex:1">${esc(fd(f.date))} · ${soc?'Social':'Match'}</b><button class="link" data-rmf="${esc(f.id)}">Remove</button></div>${soc?k('title','Event'):`${teamPick(`x-${esc(f.id)}-us`,`data-fx="${esc(f.id)}" data-k="us"`,f.us)}${fxOpp(f)}`}<div class="two">${k('date','Date','type="date"')}${k('time','Time','type="time"')}</div>${k('venue','Venue','list="venues"')}</div>`}).join('')+'<div class="row"><button data-add="match">Add match</button><button data-add="social">Add social</button></div>'
++(off.length?`<details id="off"${offOpen?' open':''}><summary style="font-size:16px">Not on this slide (${off.length})</summary>${off.map(f=>`<div class="kit"><span>${esc(f.kind==='social'?f.title||'Social':(f.us||'Bluesox')+' v '+(f.opp||'Opponent'))}<br><small>${esc(fd(f.date))}</small></span><button data-putf="${esc(f.id)}">Add</button><button class="link" data-delf="${esc(f.id)}">Delete everywhere</button></div>`).join('')}</details>`:'')}
 $('details').innerHTML=h}
 function lists(){const v=new Set(['Glasgow Green',...fx().map(f=>f.venue).filter(Boolean)]),n=new Set([...Object.values(LEAGUE).flat().map(clubName),...Object.values(lib.clubs).map(c=>c.name),...fx().map(f=>f.opp).filter(Boolean)]);$('venues').innerHTML=[...v].map(x=>`<option>${esc(x)}</option>`).join('');$('clubs').innerHTML=[...n].map(x=>`<option>${esc(x)}</option>`).join('')}
 function kit(){}
 let tt;function toast(t,undo){clearTimeout(tt);$('toast').textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();$('toast').hidden=true};$('toast').append(b)}$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)}
+const copyPhoto=(a,z)=>{for(const q of['','-c'])if(photos[a+q]){photos[z+q]=photos[a+q];idb('readonly',o=>o.get(a+q)).then(v=>v&&idb('readwrite',o=>o.put(v,z+q))).catch(()=>{})}};
+function sure(h,t,yes,fn){$('sureh').textContent=h;$('suret').textContent=t;$('sureyes').textContent=yes;$('sureyes').onclick=()=>{$('sure').close();fn()};$('sureno').onclick=()=>$('sure').close();$('sure').showModal();$('sureno').focus()}
 const undoable=t=>{const b=clone(S);return()=>toast(t,()=>{S=b;refresh()})};
 function refresh(){details();kit();lists();draw()}
 /* ---------- events ---------- */
@@ -448,12 +467,17 @@ else if(q.relogo)return askLogo(lib.clubs[q.relogo].name);
 else if(q.rmc){const o=lib.clubs[q.rmc];put('clubs',q.rmc,null);refresh();toast('Club removed',()=>{put('clubs',q.rmc,o);refresh()})}
 else if(q.rmopp){const o=saved();put('settings','opps',{list:o.filter(x=>x!==q.rmopp)});details();toast('Removed from the list',()=>{put('settings','opps',{list:o});details()})}
 else if(q.rmp){const o=lib.players[q.rmp];put('players',q.rmp,null);refresh();toast('Player removed',()=>{put('players',q.rmp,o);refresh()})}
-else if(q.rmf){const o=lib.fixtures[q.rmf];put('fixtures',q.rmf,null);details();toast('Removed',()=>{put('fixtures',q.rmf,o);refresh()})}
+else if(q.rmf){const u=undoable('Removed from this slide only');d.add=(d.add||[]).filter(i=>i!==q.rmf);d.hide=[...(d.hide||[]),q.rmf];details();u()}
+else if(q.putf){d.hide=(d.hide||[]).filter(i=>i!==q.putf);if(!onSlide(s,{...lib.fixtures[q.putf],id:q.putf}))d.add=[...(d.add||[]),q.putf];details()}
+else if(q.delf){const o=lib.fixtures[q.delf];return sure('Delete from every slide?',(o.kind==='social'?o.title||'This social':(o.us||'Bluesox')+' v '+(o.opp||'Opponent'))+' will be deleted completely.','Delete',()=>{put('fixtures',q.delf,null);refresh();toast('Deleted',()=>{put('fixtures',q.delf,o);refresh()})})}
+else if(q.show){const own=!d.title||d.title===autoTitle(s),g=q.show;if(s.type==='next'&&g==='social')d.soc=!d.soc;else if(g==='*')d.show=null;else{const h=d.show||[],n=h.includes(g)?h.filter(y=>y!==g):[...h,g];d.show=n.length?GRP.filter(y=>n.includes(y)):null}d.add=[];if(own)d.title=autoTitle(s);S.page=0;details()}
+else if(b.id==='split'){const u=undoable('Split into a slide for each team'),L=range(s).l,has=g=>L.some(f=>grp(f)===g),sets=[...TEAMS.filter(has).map(g=>[g]),['Other',...(s.type==='month'?['social']:[])].filter(has)].filter(g=>g.length),own=d.title===autoTitle(s);
+const made=sets.map((g,i)=>{const n=clone(s),m=n[n.type];if(i){n.id=uid();copyPhoto(s.id,n.id)}m.show=g;if(own||sets.length>1&&s.type==='month')m.title=autoTitle(n);return n});S.slides.splice(S.cur,1,...made);S.page=0;details();u()}
 else if(q.rmg){const u=undoable('Result removed');d.games.splice(+q.rmg,1);details();u()}
 else if(q.pl){const n=lib.players[q.pl].name;const k=people(d.players).length<11?'players':'subs';if(!people(d.players+'\n'+d.subs).some(x=>x.name===n)){d[k]=(d[k].trim()+'\n'+n).trim();details()}}
-else if(q.add){const R=range(s),t=today(),dt=s.type==='month'?(t.startsWith(R.m)?t:R.m+'-01'):R.from>t||d.from?R.from:t;put('fixtures',uid(),q.add==='social'?{kind:'social',title:'',date:dt,time:'',venue:''}:{kind:'match',us:'1XI',opp:'',date:dt,time:'',venue:''});if(q.add==='social'&&s.type==='next')d.soc=true;details()}
+else if(q.add){const R=range(s),t=today(),dt=s.type==='month'?(t.startsWith(R.m)?t:R.m+'-01'):R.from>t||d.from?R.from:t;const nid=uid();put('fixtures',nid,q.add==='social'?{kind:'social',title:'',date:dt,time:'',venue:''}:{kind:'match',us:d.show?d.show.find(g=>TEAMS.includes(g))??'':'1XI',opp:'',date:dt,time:'',venue:''});if(!onSlide(s,{...lib.fixtures[nid],id:nid}))d.add=[...(d.add||[]),nid];details()}
 else if(b.id==='addg'){d.games.push({...newGame(),us:'2XI'});details()}
-else if(b.id==='clear'){const u=undoable('Cleared');s[s.type]=fresh()[s.type];if(s.sample)delete s.sample[s.type];details();u()}
+else if(b.id==='clear'){const u=undoable('This slide is cleared');if(s.type==='next'||s.type==='month'){d.hide=[...new Set([...(d.hide||[]),...range(s).l.map(f=>f.id)])];d.add=[]}else s[s.type]=fresh()[s.type];if(s.sample)delete s.sample[s.type];details();u()}
 else if(b.id==='clearsq'){const o={...lib.players};for(const i in o)put('players',i,null);details();toast('Saved names cleared',()=>{for(const i in o)put('players',i,o[i]);details()})}
 else if(b.id==='savesq'){const l=people(d.players+'\n'+d.subs).filter(x=>x.name);for(const x of l)if(slug(x.name))put('players',slug(x.name),{name:x.name});details();kit();toast('Squad saved')}
 else if(b.id==='tocal'){put('fixtures',uid(),{kind:'social',title:d.title,date:d.date||today(),time:d.time,venue:d.venue});toast('Added to month ahead')}
@@ -469,12 +493,17 @@ $('view').ondragover=e=>e.preventDefault();$('view').ondrop=e=>{e.preventDefault
 $('flogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await shrink(await toImg(f),320,'image/png'),u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(b)});if(logoFor===0)put('settings','club',{crest:u});else{const i=logoId(logoFor,lib.clubs);put('clubs',i,{name:lib.clubs[i]?.name||clubName(logoFor),logo:u})}refresh();toast('Logo saved')}catch{toast('That logo could not be opened. Try a PNG or JPEG.')}};
 document.querySelector('#stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=cur();
 if(b.dataset.size)S.size=b.dataset.size;else if(b.dataset.i){S.cur=+b.dataset.i;S.page=+b.dataset.k;details()}
-else if(b.className==='add'||b.id==='dup'){const n=b.id==='dup'?clone(s):{...clone(s),...fresh(),sample:{},ph:{x:0,y:0,z:1},cp:{x:0,y:0,z:1}};n.id=uid();if(b.id==='dup')for(const q of['','-c'])if(photos[s.id+q]){photos[n.id+q]=photos[s.id+q];idb('readonly',o=>o.get(s.id+q)).then(v=>v&&idb('readwrite',o=>o.put(v,n.id+q))).catch(()=>{})}S.slides.splice(S.cur+1,0,n);S.cur++;S.page=0;details()}
+else if(b.className==='add'||b.id==='dup'){const n=b.id==='dup'?clone(s):{...clone(s),...fresh(),sample:{},ph:{x:0,y:0,z:1},cp:{x:0,y:0,z:1}};n.id=uid();if(b.id==='dup')copyPhoto(s.id,n.id);S.slides.splice(S.cur+1,0,n);S.cur++;S.page=0;details()}
 else if(b.id==='del'){const u=undoable('Slide deleted');S.slides.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);S.page=0;details();u()}
 else if(b.id==='left'||b.id==='right'){const j=S.cur+(b.id==='left'?-1:1);S.slides.splice(S.cur,1);S.slides.splice(j,0,s);S.cur=j}
 else if(b.id==='copy'){navigator.clipboard.writeText($('cap').value).then(()=>toast('Caption copied'),()=>{$('cap').select();toast('Select the caption and copy it')});return}
 else if(b.id==='again'){const o=S.capEdit;S.capEdit=null;S.capN=(S.capN||0)+1;if(o)toast('New caption written',()=>{S.capEdit=o;draw()})}
 else if(b.id==='save')return saveOne();else if(b.id==='saveall')return saveAll();draw()});
+$('clearall').onclick=()=>{const n=$('strip').children.length-1,k=Object.keys(lib.fixtures).length;sure('Clear everything?',`This deletes ${n===1?'your slide':'all '+n+' slides'}${k?`, all ${k} saved matches and socials`:''} and the caption. Club logos and squad names are kept.`,'Clear all',()=>{const o={...lib.fixtures},keep=S,c0=cur();for(const i in o)put('fixtures',i,null);S={...S,slides:[{...clone(c0),...fresh(),id:uid(),sample:{},nop:false,want:false,ph:{x:0,y:0,z:1}}],cur:0,page:0,capEdit:null};other.clear();refresh();toast('Everything cleared',()=>{for(const i in o)put('fixtures',i,o[i]);S=keep;refresh()})})};
+/* after a date changes, put the cards back in date order once she has left the field */
+const onNow=()=>/^(next|month)$/.test(cur().type)?range(cur()).l.map(f=>f.id):[];
+$('form').addEventListener('focusin',e=>{if(e.target.dataset.fx&&!stale)stale={id:e.target.dataset.fx,v:onNow().join()}});
+$('form').addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!stale||/^(INPUT|SELECT|TEXTAREA)$/.test(a?.tagName||''))return;const o=stale,n=onNow();stale=null;if(n.join()!==o.v){details();if(o.v.split(',').includes(o.id)&&!n.includes(o.id)&&lib.fixtures[o.id])toast('That one no longer fits this slide, so it moved to \u201cNot on this slide\u201d or another month')}},60));
 $('grid').onchange=draw;
 $('cap').oninput=()=>{S.capEdit={t:$('cap').value,from:caption()};showCap();ls.set('bsx-state',S)};
 $('inv').onchange=()=>{S.inv={...S.inv,[cur().type]:$('inv').checked};draw()};
@@ -492,16 +521,16 @@ async function saveAll(){await document.fonts.ready;const l=[];for(const size of
 $('close').onclick=()=>$('dlg').close();
 $('crests').onclick=e=>{const b=e.target.closest('button');if(b){S.mono=!!b.dataset.mono;draw()}};
 /* ---------- updates: look for a newer version whenever the page opens or comes back ---------- */
-const BUILD='20261228-212940';let hold=0,away=0,checking=false;
+const BUILD='20261228-214945';let hold=0,away=0,checking=false;
 $('ver').textContent='Version '+BUILD.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d).*/,(_,y,m,d,h,n)=>+d+' '+fd(y+'-'+m+'-'+d,{month:'short'})+', '+h+':'+n);
-async function update(){const el=document.activeElement;if(checking||hold>Date.now()||$('dlg').open||/^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName||''))return;checking=true;
+async function update(){const el=document.activeElement;if(checking||hold>Date.now()||$('dlg').open||$('sure').open||/^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName||''))return;checking=true;
 try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v&&v!==BUILD&&!location.search.includes(v)){const t=await(await fetch('./?v='+v,{cache:'reload'})).text();await Promise.all([fetch('./',{cache:'reload'}),fetch('logos.js?v='+v),fetch('logos-white.js?v='+v)]);
-if(t.includes("BUILD='"+v+"'")&&hold<Date.now()&&!$('dlg').open&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){ls.set('bsx-state',S);sync('Updating…');location.replace('./?v='+v);return}}}catch{}checking=false}
+if(t.includes("BUILD='"+v+"'")&&hold<Date.now()&&!$('dlg').open&&!$('sure').open&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){ls.set('bsx-state',S);sync('Updating…');location.replace('./?v='+v);return}}}catch{}checking=false}
 addEventListener('click',e=>{if(e.target.type==='file')hold=Date.now()+6e5},true);
 for(const n of['change','cancel'])addEventListener(n,e=>{if(e.target.type==='file')hold=Date.now()+8e3},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});addEventListener('pageshow',e=>{if(e.persisted)update()});
 /* ---------- start ---------- */
-function start(h){const o=h?.slides?h:ls.get('bsx-state');if(o?.slides?.length)S=o;S.slides=S.slides.map(x=>({...fresh(),...x,cut:false}));const l=ls.get('bsx-lib');if(l)for(const k in lib)lib[k]=l[k]||{};for(const f of Object.values(lib.fixtures))f.opp=addXI(f.opp);for(const s of S.slides){for(const g of s.result.games)g.opp=addXI(g.opp);s.team.opp=addXI(s.team.opp);s.match.opp=addXI(s.match.opp)}S.cur=Math.min(S.cur||0,S.slides.length-1);loadLogos();refresh();mark();
+function start(h){const o=h?.slides?h:ls.get('bsx-state');if(o?.slides?.length)S=o;S.slides=S.slides.map(x=>({...fresh(),...x,cut:false}));for(const s of S.slides)for(const t of['next','month']){const d=s[t];if(d.show===undefined){const m=/^\s*(?:our\s+)?([12])\s*(?:xi|st|nd|s)\b/i.exec(d.title);d.show=m?[m[1]+'XI']:/^\s*indoor\b/i.test(d.title)?['Indoor']:null;d.hide=[];d.add=[]}}const l=ls.get('bsx-lib');if(l)for(const k in lib)lib[k]=l[k]||{};for(const f of Object.values(lib.fixtures))f.opp=addXI(f.opp);for(const s of S.slides){for(const g of s.result.games)g.opp=addXI(g.opp);s.team.opp=addXI(s.team.opp);s.match.opp=addXI(s.match.opp)}S.cur=Math.min(S.cur||0,S.slides.length-1);loadLogos();refresh();mark();
 for(const s of S.slides)for(const q of['','-c'])idb('readonly',x=>x.get(s.id+q)).then(b=>b&&toImg(b).then(m=>{photos[s.id+q]=m;draw()})).catch(()=>{});
 Promise.all(Object.values(STYLES).flatMap(s=>[`${s.d[1]} 40px "${s.d[0]}"`,...(s.b==='Barlow Condensed'?[600,800]:s.b==='Outfit'?[400,600]:[500,700]).map(w=>`${w} 40px "${s.b}"`)]).map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>{monoC.clear();draw();mark()});
 connect();window.claude?.use?.('downloads').then(d=>dl=d,()=>{})}
